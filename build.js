@@ -48,12 +48,31 @@ function cleanMetadataText(value, fallback) {
 function truncateMetadataText(text, maxLength) {
     if (text.length <= maxLength) return text;
     if (maxLength <= 3) return text.slice(0, maxLength);
-    return `${text.slice(0, maxLength - 3).trimEnd()}...`;
+    return `${text.slice(0, maxLength - 3).replace(/[\uD800-\uDBFF]$/, '').trimEnd()}...`;
+}
+
+function chordMetadataNames(title, artist) {
+    const safeTitle = cleanMetadataText(title, 'Unknown Song');
+    const safeArtist = cleanMetadataText(artist, 'Unknown Artist');
+    const duplicateSuffix = ` - ${safeArtist}`;
+    if (safeTitle.length > duplicateSuffix.length &&
+        safeTitle.toLowerCase().endsWith(duplicateSuffix.toLowerCase())) {
+        return { title: safeTitle.slice(0, -duplicateSuffix.length).trimEnd(), artist: safeArtist };
+    }
+    return { title: safeTitle, artist: safeArtist };
+}
+
+function fitMetadataNames(title, artist, availableLength, minimumArtistLength) {
+    const artistLength = Math.min(artist.length, Math.max(minimumArtistLength, Math.floor(availableLength * 0.35)));
+    const titleLength = Math.min(title.length, availableLength - artistLength);
+    return {
+        title: truncateMetadataText(title, titleLength),
+        artist: truncateMetadataText(artist, availableLength - titleLength),
+    };
 }
 
 function formatChordPageTitle(title, artist) {
-    const safeTitle = cleanMetadataText(title, 'Unknown Song');
-    const safeArtist = cleanMetadataText(artist, 'Unknown Artist');
+    const { title: safeTitle, artist: safeArtist } = chordMetadataNames(title, artist);
     const connector = ' Chords by ';
     const suffix = ' | Swaram';
     const fullTitle = `${safeTitle}${connector}${safeArtist}${suffix}`;
@@ -61,14 +80,12 @@ function formatChordPageTitle(title, artist) {
     if (fullTitle.length <= META_TITLE_MAX_LENGTH) return fullTitle;
 
     const availableCoreLength = META_TITLE_MAX_LENGTH - connector.length - suffix.length;
-    const artistLength = Math.min(safeArtist.length, Math.max(18, Math.floor(availableCoreLength * 0.35)));
-    const titleLength = Math.max(1, availableCoreLength - artistLength);
-    return `${truncateMetadataText(safeTitle, titleLength)}${connector}${truncateMetadataText(safeArtist, artistLength)}${suffix}`;
+    const names = fitMetadataNames(safeTitle, safeArtist, availableCoreLength, 18);
+    return `${names.title}${connector}${names.artist}${suffix}`;
 }
 
 function formatChordPageDescription(title, artist) {
-    const safeTitle = cleanMetadataText(title, 'Unknown Song');
-    const safeArtist = cleanMetadataText(artist, 'Unknown Artist');
+    const { title: safeTitle, artist: safeArtist } = chordMetadataNames(title, artist);
     const prefix = 'Free ';
     const connector = ' chords by ';
     const suffix = '. AI-detected guitar and keyboard chords with a play-along timeline and diagrams. No signup.';
@@ -76,10 +93,13 @@ function formatChordPageDescription(title, artist) {
 
     if (description.length <= META_DESCRIPTION_MAX_LENGTH) return description;
 
-    const availableNameLength = META_DESCRIPTION_MAX_LENGTH - prefix.length - connector.length - suffix.length;
-    const artistLength = Math.min(safeArtist.length, Math.max(12, Math.floor(availableNameLength * 0.35)));
-    const titleLength = Math.max(1, availableNameLength - artistLength);
-    return `${prefix}${truncateMetadataText(safeTitle, titleLength)}${connector}${truncateMetadataText(safeArtist, artistLength)}${suffix}`;
+    const compactSuffix = '. AI-detected chords, diagrams and timeline. No signup.';
+    const compactDescription = `${prefix}${safeTitle}${connector}${safeArtist}${compactSuffix}`;
+    if (compactDescription.length <= META_DESCRIPTION_MAX_LENGTH) return compactDescription;
+
+    const availableNameLength = META_DESCRIPTION_MAX_LENGTH - prefix.length - connector.length - compactSuffix.length;
+    const names = fitMetadataNames(safeTitle, safeArtist, availableNameLength, 12);
+    return `${prefix}${names.title}${connector}${names.artist}${compactSuffix}`;
 }
 
 function formatChordPageSummary(title, artist, chordCount, hasVideo) {
