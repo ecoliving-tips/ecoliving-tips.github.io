@@ -910,6 +910,8 @@ function updateAnalysisSummary() {
 function showResults() {
     hideProgress();
     const section = document.getElementById('results-section');
+    const practiceSurface = section?.querySelector('.song-practice-surface');
+    if (practiceSurface) practiceSurface.classList.toggle('has-youtube-player', Boolean(youtubeVideoId));
     if (section) section.style.display = '';
     const summary = updateAnalysisSummary();
     const completionParameters = {

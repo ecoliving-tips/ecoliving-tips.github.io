@@ -64,6 +64,7 @@ function playerHarness(script) {
     const context = vm.createContext({
         window, document, ChordUtils: utils, YT: youtube, player,
         localStorage: { getItem: () => null },
+        setTimeout() {},
         setInterval: callback => { const id = nextInterval++; intervals.set(id, callback); return id; },
         clearInterval: id => intervals.delete(id),
         console,
@@ -77,6 +78,32 @@ function playerHarness(script) {
         intervalCount: () => intervals.size,
     };
 }
+
+test('finder switches the practice layout when the source changes', () => {
+    const h = playerHarness('chord-finder.js');
+    let hasVideo;
+    const surface = { classList: { toggle: (name, enabled) => {
+        assert.equal(name, 'has-youtube-player');
+        hasVideo = enabled;
+    } } };
+    h.elements['results-section'] = {
+        style: {},
+        querySelector: selector => selector === '.song-practice-surface' ? surface : null,
+    };
+    vm.runInContext(`
+        hideProgress = () => {};
+        updateAnalysisSummary = () => ({ chordCount: 2, detectedKey: null, elapsedMilliseconds: null });
+        trackAnalyticsEvent = () => {};
+        renderChordTimeline = () => {};
+        initYouTubePlayer = () => {};
+        initAudioPlayer = () => {};
+        youtubeVideoId = 'test';
+        showResults();
+    `, h.context);
+    assert.equal(hasVideo, true);
+    vm.runInContext(`youtubeVideoId = null; selectedFile = {}; showResults();`, h.context);
+    assert.equal(hasVideo, false);
+});
 
 test('finder follows paused YouTube seeks and refreshes transpose immediately', () => {
     const h = playerHarness('chord-finder.js');
