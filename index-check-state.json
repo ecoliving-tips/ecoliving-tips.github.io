@@ -1,11 +1,11 @@
 {
-  "nextIndex": 144,
-  "updatedAt": "2026-11-16T16:25:42.190Z",
+  "nextIndex": 183,
+  "updatedAt": "2026-12-21T11:27:34.591Z",
   "totalUrls": 69969,
   "batchSize": 11,
-  "scannedThisRun": 22,
+  "scannedThisRun": 39,
   "skippedExcluded": 0,
-  "resolvedAddedToExclusion": 11,
+  "resolvedAddedToExclusion": 28,
   "errors": 0,
   "wrappedAround": false
 }
