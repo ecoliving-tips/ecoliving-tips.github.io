@@ -3882,56 +3882,56 @@
     "coverageState": "URL is unknown to Google",
     "lastCrawlTime": null,
     "crawledAs": "N/A",
-    "checkedAt": "2026-12-21T11:26:27.511Z"
+    "checkedAt": "2026-12-21T12:14:59.956Z"
   },
   "https://ecoliving-tips.github.io/library/e/": {
     "verdict": "NEUTRAL",
     "coverageState": "URL is unknown to Google",
     "lastCrawlTime": null,
     "crawledAs": "N/A",
-    "checkedAt": "2026-12-21T11:26:35.133Z"
+    "checkedAt": "2026-12-21T12:15:30.004Z"
   },
   "https://ecoliving-tips.github.io/library/e/page/2/": {
     "verdict": "NEUTRAL",
     "coverageState": "URL is unknown to Google",
     "lastCrawlTime": null,
     "crawledAs": "N/A",
-    "checkedAt": "2026-12-21T11:26:42.526Z"
+    "checkedAt": "2026-12-21T12:15:37.630Z"
   },
   "https://ecoliving-tips.github.io/library/e/page/3/": {
     "verdict": "NEUTRAL",
     "coverageState": "URL is unknown to Google",
     "lastCrawlTime": null,
     "crawledAs": "N/A",
-    "checkedAt": "2026-12-21T11:26:49.878Z"
+    "checkedAt": "2026-12-21T12:15:45.476Z"
   },
   "https://ecoliving-tips.github.io/library/e/page/4/": {
     "verdict": "NEUTRAL",
     "coverageState": "URL is unknown to Google",
     "lastCrawlTime": null,
     "crawledAs": "N/A",
-    "checkedAt": "2026-12-21T11:26:57.216Z"
+    "checkedAt": "2026-12-21T12:15:52.853Z"
   },
   "https://ecoliving-tips.github.io/library/e/page/5/": {
     "verdict": "NEUTRAL",
     "coverageState": "URL is unknown to Google",
     "lastCrawlTime": null,
     "crawledAs": "N/A",
-    "checkedAt": "2026-12-21T11:27:04.835Z"
+    "checkedAt": "2026-12-21T12:16:00.331Z"
   },
   "https://ecoliving-tips.github.io/library/e/page/6/": {
     "verdict": "NEUTRAL",
     "coverageState": "URL is unknown to Google",
     "lastCrawlTime": null,
     "crawledAs": "N/A",
-    "checkedAt": "2026-12-21T11:27:12.225Z"
+    "checkedAt": "2026-12-21T12:16:07.716Z"
   },
   "https://ecoliving-tips.github.io/library/e/page/7/": {
     "verdict": "NEUTRAL",
     "coverageState": "URL is unknown to Google",
     "lastCrawlTime": null,
     "crawledAs": "N/A",
-    "checkedAt": "2026-12-21T11:27:19.593Z"
+    "checkedAt": "2026-12-21T12:16:15.353Z"
   },
   "https://ecoliving-tips.github.io/library/e/page/8/": {
     "verdict": "NEUTRAL",
@@ -3946,5 +3946,26 @@
     "lastCrawlTime": null,
     "crawledAs": "N/A",
     "checkedAt": "2026-12-21T11:27:34.590Z"
+  },
+  "https://ecoliving-tips.github.io/library/d/page/17/": {
+    "verdict": "NEUTRAL",
+    "coverageState": "URL is unknown to Google",
+    "lastCrawlTime": null,
+    "crawledAs": "N/A",
+    "checkedAt": "2026-12-21T12:15:07.405Z"
+  },
+  "https://ecoliving-tips.github.io/library/d/page/18/": {
+    "verdict": "NEUTRAL",
+    "coverageState": "URL is unknown to Google",
+    "lastCrawlTime": null,
+    "crawledAs": "N/A",
+    "checkedAt": "2026-12-21T12:15:15.058Z"
+  },
+  "https://ecoliving-tips.github.io/library/d/page/19/": {
+    "verdict": "NEUTRAL",
+    "coverageState": "URL is unknown to Google",
+    "lastCrawlTime": null,
+    "crawledAs": "N/A",
+    "checkedAt": "2026-12-21T12:15:22.651Z"
   }
 }
