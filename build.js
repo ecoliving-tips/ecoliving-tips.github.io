@@ -1707,40 +1707,52 @@ const SUPABASE_KEY = 'sb_publishable_KJA4VzMAjt2WVEEg0JKMfg_lDrABAZK';
 
 /**
  * Fetch all generated chord entries that have metadata (slug != null) from Supabase.
- * Uses Range header pagination to get beyond the 1000-row default limit.
+ * Page by unique video ID to avoid deep offsets over large chord payloads.
  */
-async function fetchGeneratedChords() {
+async function fetchGeneratedChords({ fetchImpl = fetch, sleep = ms => new Promise(resolve => setTimeout(resolve, ms)) } = {}) {
     const columns = 'video_id,title,artist,slug,chords,created_at,youtube_title';
-    const baseUrl = `${SUPABASE_URL}/rest/v1/generated_chords?select=${columns}&slug=not.is.null&youtube_title=not.is.null&created_at=not.is.null&order=created_at.desc,video_id.desc`;
+    const url = new URL(`${SUPABASE_URL}/rest/v1/generated_chords`);
+    url.searchParams.set('select', columns);
+    url.searchParams.set('slug', 'not.is.null');
+    url.searchParams.set('youtube_title', 'not.is.null');
+    url.searchParams.set('created_at', 'not.is.null');
+    url.searchParams.set('order', 'video_id.desc');
     const headers = {
         'apikey': SUPABASE_KEY,
         'Authorization': `Bearer ${SUPABASE_KEY}`,
     };
+    const allData = [];
     try {
-        let allData = [];
-        let from = 0;
-        // Avoid oversized JSON responses timing out on the Supabase instance.
-        const pageSize = 50;
+        let pageSize = 50;
+        const seenVideoIds = new Set();
         while (true) {
             let resp;
             let lastError;
             for (let attempt = 0; attempt < 5; attempt++) {
                 try {
-                    resp = await fetch(baseUrl, {
-                        headers: { ...headers, 'Range': `${from}-${from + pageSize - 1}` }
+                    resp = await fetchImpl(url.toString(), {
+                        headers: { ...headers, 'Range': `0-${pageSize - 1}` }
                     });
                     if (resp.status >= 500 || resp.status === 429) {
+                        if (resp.status >= 500 && pageSize > 1 &&
+                            /"code"\s*:\s*"57014"/.test(await resp.clone().text())) {
+                            pageSize = Math.max(1, Math.floor(pageSize / 2));
+                            console.warn(`[Supabase] Statement timed out after ${allData.length} entries; reducing page size to ${pageSize}.`);
+                            attempt = -1;
+                            continue;
+                        }
                         lastError = new Error(`Supabase returned HTTP ${resp.status}`);
                         if (attempt < 4) {
-                            await new Promise(resolve => setTimeout(resolve, 1000 * 2 ** attempt));
+                            await sleep(1000 * 2 ** attempt);
                             continue;
                         }
                     }
                     break;
                 } catch (err) {
+                    resp = null;
                     lastError = err;
                     if (attempt < 4) {
-                        await new Promise(resolve => setTimeout(resolve, 1000 * 2 ** attempt));
+                        await sleep(1000 * 2 ** attempt);
                     }
                 }
             }
@@ -1755,14 +1767,31 @@ async function fetchGeneratedChords() {
                 throw new Error(`Supabase returned HTTP ${resp.status} while fetching generated chords: ${details.slice(0, 500)}`);
             }
             const data = await resp.json();
-            allData = allData.concat(data);
+            if (!Array.isArray(data) || data.length > pageSize) throw new Error('Supabase returned an invalid chord page');
+            for (const entry of data) {
+                if (typeof entry.video_id !== 'string' || !/^[A-Za-z0-9_-]+$/.test(entry.video_id) ||
+                    typeof entry.created_at !== 'string' || !Number.isFinite(Date.parse(entry.created_at))) {
+                    throw new Error('Supabase returned a chord entry with an invalid video ID or creation date');
+                }
+                if (seenVideoIds.has(entry.video_id)) throw new Error(`Supabase returned a duplicate video ID: ${entry.video_id}`);
+                seenVideoIds.add(entry.video_id);
+            }
+            allData.push(...data);
             if (data.length < pageSize) break;
-            from += pageSize;
+            url.searchParams.set('video_id', `lt.${data[data.length - 1].video_id}`);
         }
+        allData.sort((a, b) => {
+            const timeDifference = Date.parse(b.created_at) - Date.parse(a.created_at);
+            if (timeDifference) return timeDifference;
+            const fractionalMicros = value => (value.match(/\.(\d+)/)?.[1] || '').padEnd(6, '0').slice(3, 6);
+            const microDifference = Number(fractionalMicros(b.created_at)) - Number(fractionalMicros(a.created_at));
+            if (microDifference) return microDifference;
+            return a.video_id === b.video_id ? 0 : a.video_id < b.video_id ? 1 : -1;
+        });
         console.log(`[Supabase] Fetched ${allData.length} generated chord entries with metadata.`);
         return allData;
     } catch (err) {
-        console.warn(`[Supabase] Error fetching generated chords: ${err.message}`);
+        console.warn(`[Supabase] Error fetching generated chords after ${allData.length} entries: ${err.message}`);
         return null;
     }
 }
@@ -2357,6 +2386,7 @@ if (require.main === module) {
 }
 
 module.exports = {
+    fetchGeneratedChords,
     generateChordLibrary,
     generateSongsPage,
     loadTemplates,

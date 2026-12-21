@@ -25,6 +25,9 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Validate chord fetch and metadata
+        run: node --test scripts/test-build-supabase.js scripts/test-chord-metadata.js
+
       - name: Run build
         run: node build.js
 
