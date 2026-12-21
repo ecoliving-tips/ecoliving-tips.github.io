@@ -2140,6 +2140,8 @@ footer {
     border-radius: var(--radius);
     overflow: hidden;
     aspect-ratio: 16 / 9;
+    min-height: 200px;
+    width: 100%;
     max-width: 560px;
     margin-left: auto;
     margin-right: auto;
@@ -2348,6 +2350,7 @@ footer {
 
 .audio-seek {
     flex: 1;
+    min-width: 0;
     -webkit-appearance: none;
     appearance: none;
     height: 4px;
@@ -7923,6 +7926,53 @@ html::-webkit-scrollbar-thumb:hover {
     .song-practice-surface .song-toolbar {
         position: static;
     }
+
+    .generate-results .audio-player-container {
+        position: sticky;
+        bottom: 8px;
+        z-index: 9;
+        box-shadow: var(--shadow);
+    }
+}
+
+@media screen and (min-width: 960px) {
+    .song-practice-surface:has(> .youtube-player-container) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(356px, 40%);
+        grid-template-areas:
+            "toolbar toolbar"
+            "beginner beginner"
+            "used used"
+            "now player"
+            "timeline player";
+        column-gap: 20px;
+        align-items: start;
+    }
+
+    .song-practice-surface > .song-toolbar { grid-area: toolbar; }
+    .song-practice-surface > .beginner-info { grid-area: beginner; }
+    .song-practice-surface > .chords-used-section { grid-area: used; }
+
+    .song-practice-surface > .current-chord-display {
+        grid-area: now;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .song-practice-surface > .chord-timeline-wrapper {
+        grid-area: timeline;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .song-practice-surface > .audio-player-container,
+    .song-practice-surface > .youtube-player-container {
+        grid-area: player;
+        width: 100%;
+        max-width: none;
+        margin: 0;
+    }
+
 }
 
 @media (min-width: 769px) {

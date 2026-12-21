@@ -51,6 +51,7 @@
         }
         renderTimeline();
         updateChordsUsed();
+        updateChordSync();
     }
 
     function updateChordsUsed() {
@@ -83,7 +84,6 @@
 
         renderTimeline();
         updateChordsUsed();
-        lastActiveIdx = -1;
         updateChordSync();
     }
 
@@ -146,13 +146,13 @@
 
         cachedBlocks = container.querySelectorAll('.chord-block');
         cachedCurrentEl = document.getElementById('current-chord');
-        lastActiveIdx = -1;
+        lastActiveIdx = -2;
     }
 
     function seekTo(time) {
         if (ytPlayer && typeof ytPlayer.seekTo === 'function') {
             ytPlayer.seekTo(time, true);
-            updateChordTrace(findActiveChordIndex(time), time);
+            updateChordSync();
         }
     }
 
@@ -257,7 +257,8 @@
             }
         }
 
-        if (activeIdx >= 0 && cachedBlocks && cachedBlocks[activeIdx]) {
+        if (typeof ytPlayer.getPlayerState === 'function' && ytPlayer.getPlayerState() === 1 &&
+            activeIdx >= 0 && cachedBlocks && cachedBlocks[activeIdx]) {
             cachedBlocks[activeIdx].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
         }
     }
@@ -268,9 +269,15 @@
     // ── YouTube IFrame API ──
 
     function onStateChange(event) {
-        if (event.data === 1) startSync();
-        else if (event.data === 0 || event.data === 2) stopSync();
-        if (event.data === 0) updateChordTrace(-1, 0);
+        if (event.data === 0) {
+            stopSync();
+            updateChordTrace(-1, 0);
+        } else {
+            // The IFrame API has no seek event, including while paused.
+            if (event.data === 1) lastActiveIdx = -2;
+            startSync();
+            updateChordSync();
+        }
     }
 
     function initPlayer() {
@@ -283,7 +290,7 @@
             ytPlayer = new YT.Player('youtube-player', {
                 videoId: videoId,
                 playerVars: { rel: 0, modestbranding: 1, playsinline: 1, origin: window.location.origin },
-                events: { onStateChange: onStateChange },
+                events: { onReady: startSync, onStateChange: onStateChange },
             });
         };
     }
@@ -403,6 +410,7 @@
             }
             renderTimeline();
             updateChordsUsed();
+            updateChordSync();
         });
 
         // Beginner mode toggle

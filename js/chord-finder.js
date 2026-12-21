@@ -201,7 +201,6 @@ function toggleBeginnerMode(enabled) {
     if (infoBar) infoBar.style.display = enabled ? '' : 'none';
 
     renderChordTimeline();
-    lastActiveIdx = -1;
     updateChordSync();
 }
 
@@ -1026,7 +1025,7 @@ function renderChordTimeline() {
     // Cache DOM references for sync loop
     cachedBlocks = container.querySelectorAll('.chord-block');
     cachedCurrentChordEl = document.getElementById('current-chord');
-    lastActiveIdx = -1;
+    lastActiveIdx = -2;
 }
 
 // ---------------------------------------------------------------------------
@@ -1100,7 +1099,7 @@ function toggleAudioPlayback() {
 function handleAudioSeek(e) {
     if (!audioPlayer?.duration) return;
     audioPlayer.currentTime = (e.target.value / 100) * audioPlayer.duration;
-    lastActiveIdx = -1; // Force sync update
+    lastActiveIdx = -2; // Force sync update
     updateChordSync();  // Immediate visual feedback
 }
 
@@ -1142,7 +1141,10 @@ function initYouTubePlayer(videoId) {
             videoId: videoId,
             playerVars: { autoplay: 0, modestbranding: 1, rel: 0, playsinline: 1, origin: window.location.origin },
             events: {
-                onReady: (event) => updateAnalysisDuration(event.target.getDuration()),
+                onReady: (event) => {
+                    updateAnalysisDuration(event.target.getDuration());
+                    startYTSync();
+                },
                 onStateChange: onYTStateChange,
             },
         });
@@ -1166,13 +1168,8 @@ function initYouTubePlayer(videoId) {
 
 function onYTStateChange(event) {
     // YT.PlayerState: PLAYING=1, PAUSED=2, ENDED=0
-    if (event.data === 1) {
-        // Playing — start chord sync via polling (YouTube API has no timeupdate event)
-        startYTSync();
-    } else {
-        stopYTSync();
-    }
     if (event.data === 0) {
+        stopYTSync();
         // Ended
         lastActiveIdx = -1;
         if (cachedCurrentChordEl) cachedCurrentChordEl.textContent = '-';
@@ -1183,6 +1180,11 @@ function onYTStateChange(event) {
                 cachedBlocks[i].classList.remove('active', 'past');
             }
         }
+    } else {
+        // The IFrame API has no seek event, including while paused.
+        if (event.data === 1) lastActiveIdx = -2;
+        startYTSync();
+        updateChordSync();
     }
 }
 
@@ -1218,7 +1220,7 @@ function destroyYouTubePlayer() {
 // ---------------------------------------------------------------------------
 function startSync() {
     stopSync();
-    lastActiveIdx = -1;
+    lastActiveIdx = -2;
     function tick() {
         updateChordSync();
         syncRafId = requestAnimationFrame(tick);
@@ -1442,7 +1444,9 @@ function updateChordSync() {
     }
 
     // Auto-scroll active block into view
-    if (activeIdx >= 0 && cachedBlocks?.[activeIdx]) {
+    const shouldScroll = !ytPlayer ||
+        (typeof ytPlayer.getPlayerState === 'function' && ytPlayer.getPlayerState() === 1);
+    if (shouldScroll && activeIdx >= 0 && cachedBlocks?.[activeIdx]) {
         cachedBlocks[activeIdx].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
     }
 }
@@ -1450,14 +1454,14 @@ function updateChordSync() {
 function seekTo(time) {
     if (ytPlayer && typeof ytPlayer.seekTo === 'function') {
         ytPlayer.seekTo(time, true);
-        lastActiveIdx = -1;
+        lastActiveIdx = -2;
         updateChordSync();
         if (ytPlayer.getPlayerState() !== 1) ytPlayer.playVideo();
         return;
     }
     if (!audioPlayer) return;
     audioPlayer.currentTime = time;
-    lastActiveIdx = -1; // Force sync update
+    lastActiveIdx = -2; // Force sync update
     updateChordSync();  // Immediate visual feedback
     if (audioPlayer.paused) {
         const p = audioPlayer.play();
@@ -1484,6 +1488,7 @@ function applyTranspose(delta) {
     }
 
     renderChordTimeline();
+    updateChordSync();
 }
 
 // ---------------------------------------------------------------------------

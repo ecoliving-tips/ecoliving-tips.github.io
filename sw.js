@@ -1,6 +1,6 @@
 // Swaram - Service Worker for Offline Support
 
-const CACHE_NAME = 'swaram-v24-feedback-player';
+const CACHE_NAME = 'swaram-v26-player-sync';
 const STATIC_ASSETS = [
     '/',
     '/index.html',
