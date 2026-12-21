@@ -22,6 +22,15 @@ test('playback controls are placed between Now Playing and the chord timeline', 
     assert.ok(chordNow >= 0 && chordNow < chordYoutube && chordYoutube < chordTimeline);
 });
 
+test('the mobile YouTube layout places the timeline after the player', () => {
+    const css = read(path.join('css', 'styles.css'));
+    const selector = '.song-practice-surface:has(> .youtube-player-container):is(.has-youtube-player, :not(:has(> .audio-player-container))) {';
+    const start = css.indexOf(selector);
+    assert.notEqual(start, -1);
+    const rule = css.slice(start, css.indexOf('}', start));
+    assert.match(rule, /"now"\s*"player"\s*"timeline"/);
+});
+
 function feedbackPage(error = null) {
     const elements = {};
     for (const id of ['request-form', 'submit-btn', 'success-message', 'error-message',
