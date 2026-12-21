@@ -6,10 +6,10 @@
     const UPI_ID = '7306025928@upi';
     const REQUEST_MIN_FILL_MS = 1500;
     const REQUEST_THROTTLE_MS = 15000;
-    const REQUEST_MAX_SONG_LEN = 180;
     const REQUEST_MAX_MSG_LEN = 1000;
 
     const formFirstSeenAt = Date.now();
+    const submitLabel = 'Send Feedback';
 
     function shouldThrottleSubmit() {
         try {
@@ -34,7 +34,7 @@
         const errorMessage = document.getElementById('error-message');
         if (form) {
             form.reset();
-            form.style.display = 'block';
+            form.style.display = '';
         }
         if (successMessage) successMessage.style.display = 'none';
         if (errorMessage) errorMessage.style.display = 'none';
@@ -168,35 +168,38 @@
         const form = document.getElementById('request-form');
         const successMessage = document.getElementById('success-message');
         const errorMessage = document.getElementById('error-message');
+        const errorText = document.getElementById('error-text');
 
         if (!submitBtn || !form) return;
 
         submitBtn.disabled = true;
         submitBtn.textContent = 'Submitting...';
+        errorText.textContent = "We couldn't submit your feedback. Please check your connection and try again.";
 
         const honeypot = document.getElementById('website')?.value || '';
         if (honeypot.trim()) {
             if (errorMessage) errorMessage.style.display = 'block';
             submitBtn.disabled = false;
-            submitBtn.textContent = 'Submit Request';
-            return;
-        }
-
-        if ((Date.now() - formFirstSeenAt) < REQUEST_MIN_FILL_MS || shouldThrottleSubmit()) {
-            if (errorMessage) errorMessage.style.display = 'block';
-            submitBtn.disabled = false;
-            submitBtn.textContent = 'Submit Request';
+            submitBtn.textContent = submitLabel;
             return;
         }
 
         const email = normalizeInput(document.getElementById('email')?.value, 254);
-        const songTitle = normalizeInput(document.getElementById('song-title')?.value, REQUEST_MAX_SONG_LEN);
         const message = normalizeInput(document.getElementById('message')?.value, REQUEST_MAX_MSG_LEN);
 
-        if (!email || !songTitle) {
+        if (!email || !message) {
+            errorText.textContent = 'Please enter your email and feedback.';
             if (errorMessage) errorMessage.style.display = 'block';
             submitBtn.disabled = false;
-            submitBtn.textContent = 'Submit Request';
+            submitBtn.textContent = submitLabel;
+            return;
+        }
+
+        if ((Date.now() - formFirstSeenAt) < REQUEST_MIN_FILL_MS || shouldThrottleSubmit()) {
+            errorText.textContent = 'Please wait a moment before submitting and try again.';
+            if (errorMessage) errorMessage.style.display = 'block';
+            submitBtn.disabled = false;
+            submitBtn.textContent = submitLabel;
             return;
         }
 
@@ -204,7 +207,7 @@
             const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
             const { error } = await supabaseClient
                 .from('song_requests')
-                .insert([{ email, song_title: songTitle, message, status: 'pending' }]);
+                .insert([{ email, song_title: 'Website feedback', message, status: 'pending' }]);
             if (error) throw error;
 
             form.style.display = 'none';
@@ -216,7 +219,7 @@
         }
 
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Submit Request';
+        submitBtn.textContent = submitLabel;
     }
 
     function initRequestPage() {

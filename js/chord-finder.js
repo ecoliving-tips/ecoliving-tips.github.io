@@ -923,12 +923,20 @@ function showResults() {
     }
     trackAnalyticsEvent('chord_analysis_completed', completionParameters);
 
-    // Scroll to audio/YouTube player and position below sticky header
+    // Keep playback controls close to the chord display.
     if (section) {
         setTimeout(() => {
-            const playerContainer = document.getElementById('audio-player-container') || document.getElementById('youtube-player-container');
-            if (playerContainer && playerContainer.offsetParent) {
-                playerContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            const target = document.getElementById('now-playing-panel');
+            if (target && target.offsetParent) {
+                const toolbar = section.querySelector('.song-toolbar');
+                const toolbarStyle = toolbar && window.getComputedStyle(toolbar);
+                const toolbarOffset = toolbarStyle && toolbarStyle.position === 'sticky'
+                    ? (parseFloat(toolbarStyle.top) || 0) + toolbar.offsetHeight
+                    : 0;
+                window.scrollTo({
+                    top: window.scrollY + target.getBoundingClientRect().top - toolbarOffset - 16,
+                    behavior: 'smooth',
+                });
             } else {
                 section.scrollIntoView({ behavior: 'smooth', block: 'center' });
             }

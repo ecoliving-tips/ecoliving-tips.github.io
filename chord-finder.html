@@ -386,29 +386,6 @@
                     </dl>
                 </div>
 
-                <!-- Audio player -->
-                <div id="audio-player-container" class="audio-player-container" style="display:none;">
-                    <audio id="audio-player" preload="auto" playsinline webkit-playsinline></audio>
-                    <div class="audio-controls">
-                        <button type="button" class="audio-play-btn" id="audio-play-btn" aria-label="Play">
-                            <svg id="play-icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                                <polygon points="5,3 19,12 5,21"/>
-                            </svg>
-                            <svg id="pause-icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
-                                <rect x="6" y="4" width="4" height="16"/>
-                                <rect x="14" y="4" width="4" height="16"/>
-                            </svg>
-                        </button>
-                        <span class="audio-time" id="audio-current-time">0:00</span>
-                        <input type="range" class="audio-seek" id="audio-seek" min="0" max="100" value="0">
-                        <span class="audio-time" id="audio-duration">0:00</span>
-                    </div>
-                </div>
-                <!-- YouTube embed player (shown when using YouTube URL) -->
-                <div id="youtube-player-container" class="youtube-player-container" style="display:none;">
-                    <div id="youtube-player"></div>
-                </div>
-
                 <!-- Mode toggle & Transpose controls -->
                 <div class="song-practice-surface">
                 <div class="song-toolbar">
@@ -464,6 +441,29 @@
                             <div class="npp-label">After</div>
                         </div>
                     </div>
+                </div>
+
+                <!-- Audio player -->
+                <div id="audio-player-container" class="audio-player-container" style="display:none;">
+                    <audio id="audio-player" preload="auto" playsinline webkit-playsinline></audio>
+                    <div class="audio-controls">
+                        <button type="button" class="audio-play-btn" id="audio-play-btn" aria-label="Play">
+                            <svg id="play-icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                <polygon points="5,3 19,12 5,21"/>
+                            </svg>
+                            <svg id="pause-icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+                                <rect x="6" y="4" width="4" height="16"/>
+                                <rect x="14" y="4" width="4" height="16"/>
+                            </svg>
+                        </button>
+                        <span class="audio-time" id="audio-current-time">0:00</span>
+                        <input type="range" class="audio-seek" id="audio-seek" min="0" max="100" value="0" aria-label="Seek audio">
+                        <span class="audio-time" id="audio-duration">0:00</span>
+                    </div>
+                </div>
+                <!-- YouTube embed player (shown when using YouTube URL) -->
+                <div id="youtube-player-container" class="youtube-player-container" style="display:none;">
+                    <div id="youtube-player"></div>
                 </div>
 
                 <!-- Chord timeline -->
@@ -687,6 +687,7 @@
                         <li><a href="/chord-identifier.html">Chord Identifier (Mic)</a></li>
                         <li><a href="/chord-progressions.html">Progressions</a></li>
                         <li><a href="/songs.html">Song Library</a></li>
+                        <li><a href="/request.html">Send Feedback</a></li>
                         <li><a href="/privacy-policy.html">Privacy Policy</a></li>
                     </ul>
                 </div>

@@ -277,7 +277,7 @@ async function loadSong(file) {
     try {
         const response = await fetch('/songs/' + file);
         if (!response.ok) {
-            document.getElementById('song-content').innerHTML = '<p>Song not found. Please check back later or <a href="request.html">request this song</a>.</p>';
+            document.getElementById('song-content').innerHTML = '<p>Song not found. Please check back later or <a href="/request.html">send feedback</a>.</p>';
             return;
         }
         let content = await response.text();
